@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Tracker - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        
+        body { 
+            background-color: #000000; 
+            color: #ffffff; 
+            line-height: 1.6; 
+        }
+
+        nav { 
+            background: #000000; 
+            color: #fff; 
+            padding: 1rem 2rem; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000; 
+            border-bottom: 1px solid #111111; 
+        }
+
+        .nav-links { 
+            display: flex; 
+            justify-content: center; 
+            flex-grow: 1; 
+            margin-left: 110px; 
+        }
+
+        nav a, .logout-btn { 
+            color: #ffffff; 
+            text-decoration: none; 
+            margin: 0 15px; 
+            font-weight: bold; 
+            transition: color 0.2s ease; 
+            background: none; 
+            border: none; 
+            font-size: 1rem; 
+            cursor: pointer; 
+        }
+
+        nav a:hover, .active-link { 
+            color: #6a0dad; 
+        }
+
+        .logout-btn:hover { 
+            color: #e74c3c; 
+        }
+
+        .bmi-link { 
+            text-decoration: none; 
+            font-weight: bold; 
+            color: #ffffff; 
+        }
+
+        .bmi-link:hover { 
+            color: #6a0dad; 
+        }
+
+        header { 
+            height: 35vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            background: linear-gradient(#6a0dad, rgba(0, 0, 0, 0.5)), url('header-bg.jpg') no-repeat center center/cover; 
+            color: rgba(255, 255, 255, 0.855); 
+            text-align: center; 
+        }
+
+        header h6 {
+            margin-top: 10px; 
+            font-size: 1rem; 
+            color: rgba(124, 123, 123, 0.7);
+        }
+
+        .container { 
+            width: 85%; 
+            margin: 2rem auto; 
+            max-width: 900px; 
+        }
+
+        .log-section-header { 
+            margin-bottom: 15px; 
+            border-left: 4px solid #6a0dad; 
+            padding-left: 15px; 
+        }
+
+        .log-section-header h2 { 
+            color: #ffffff; 
+            font-size: 1.4rem; 
+        }
+
+        .log-section-header p { 
+            color: #888; 
+            font-size: 0.9rem; 
+        }
+
+        .form-container { 
+            background: #141414; 
+            padding: 25px; 
+            border-radius: 8px; 
+            border: 1px solid #222222; 
+            margin-bottom: 30px; 
+        }
+        
+        .form-group { 
+            display: grid; 
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto; 
+            gap: 15px; 
+            align-items: flex-end; 
+        }
+
+        .input-field { 
+            display: flex; 
+            flex-direction: column; 
+        }
+
+        .input-field label { 
+            margin-bottom: 5px; 
+            font-size: 0.9rem; 
+            color: #ffffff; 
+        }
+
+        .input-field input, .input-field select { 
+            padding: 10px; 
+            border-radius: 4px; 
+            border: 1px solid #2b2b2b; 
+            background: #2b2b2b; 
+            color: #fff; 
+            font-size: 1rem; 
+            width: 100%; 
+        }
+
+        .add-btn { 
+            background: #6a0dad; 
+            color: #fff; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 1rem; 
+            height: 43px; 
+        }
+
+        .add-btn:hover { 
+            background: #8a2be2; 
+        }
+
+        .table-container { 
+            background: #141414; 
+            border-radius: 8px; 
+            border: 1px solid #222222; 
+            overflow-x: auto; 
+        }
+
+        .tracker-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            text-align: left; 
+        }
+
+        .tracker-table th, .tracker-table td { 
+            padding: 15px 20px; 
+            border-bottom: 1px solid #222222; 
+        }
+
+        .tracker-table th { 
+            background: #1a1a1a; 
+            color: #ffffff; 
+            font-weight: bold; 
+        }
+
+        .tracker-table thead th {
+            background-color:#8888;
+        }
+
+        .delete-btn { 
+            color: #e74c3c; 
+            background: none; 
+            border: none; 
+            cursor: pointer; 
+            font-weight: bold; 
+        }
+
+        @media (max-width: 768px) { .form-group { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-links">
+            <a href="finals.html" class="active-link">Home</a>
+            <a href="todo.html">To-Do</a>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+        <a href="bmi.html" class="bmi-link">BMI Calculator</a>
+    </nav>
+
+    <header>
+        <div>
+            <h1>Workout Tracker</h1>
+            <p>Pag-log sa imong mga ehersisyo, pagsubay sa mga sukatan sa istruktura, ug pagdumala sa output sa pasundayag.</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="log-section-header">
+            <h2>Let's see those gains!</h2>
+            <p>Fill in the details below to document your daily training progress.</p>
+        </div>
+
+        <div class="form-container">
+            <div class="form-group">
+                <div class="input-field"><label>Exercise Name</label><input type="text" id="exerciseName" placeholder="e.g. Bench Press"></div>
+                <div class="input-field"><label>Sets</label><input type="number" id="setCount" placeholder="0"></div>
+                <div class="input-field"><label>Reps</label><input type="number" id="repCount" placeholder="0"></div>
+                <div class="input-field"><label>Weight (lb/kg)</label><input type="text" id="weightLoad" placeholder="0"></div>
+                <div class="input-field">
+                    <label>Day</label>
+                    <select id="currentDayFilter" onchange="loadUserWorkouts()">
+                        <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                        <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+                    </select>
+                </div>
+                <button class="add-btn" onclick="addWorkout()">Add Exercise</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="tracker-table">
+                <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Weight</th><th>Action</th></tr></thead>
+                <tbody id="workoutTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        window.onload = () => { if (!localStorage.getItem('currentUser')) window.location.href = 'login.html'; else loadUserWorkouts(); };
+        function logout() { localStorage.removeItem('currentUser'); window.location.href = 'login.html'; }
+
+        function loadUserWorkouts() {
+            const user = localStorage.getItem('currentUser');
+            const day = document.getElementById('currentDayFilter').value;
+            const data = JSON.parse(localStorage.getItem('workoutData')) || {};
+            const workouts = (data[user] && data[user][day]) ? data[user][day] : [];
+            renderTable(workouts);
+        }
+
+        function addWorkout() {
+            const user = localStorage.getItem('currentUser');
+            const day = document.getElementById('currentDayFilter').value;
+            const e = document.getElementById('exerciseName'), s = document.getElementById('setCount'), r = document.getElementById('repCount'), w = document.getElementById('weightLoad');
+            
+            if (!e.value) return;
+            
+            let data = JSON.parse(localStorage.getItem('workoutData')) || {};
+            if (!data[user]) data[user] = {};
+            if (!data[user][day]) data[user][day] = [];
+            
+            data[user][day].push({ exercise: e.value, sets: s.value, reps: r.value, weight: w.value });
+            localStorage.setItem('workoutData', JSON.stringify(data));
+            
+            e.value = s.value = r.value = w.value = '';
+            loadUserWorkouts();
+        }
+
+        function renderTable(workouts) {
+            const tbody = document.getElementById('workoutTableBody');
+            tbody.innerHTML = workouts.length ? workouts.map((w, i) => `<tr><td>${w.exercise}</td><td>${w.sets}</td><td>${w.reps}</td><td>${w.weight}</td><td><button class="delete-btn" onclick="deleteW(${i})">Delete</button></td></tr>`).join('') 
+            : `<tr><td colspan="5" style="text-align:center; color:#555;">No records found for the selected day.</td></tr>`;
+        }
+
+        function deleteW(i) {
+            const user = localStorage.getItem('currentUser');
+            const day = document.getElementById('currentDayFilter').value;
+            let data = JSON.parse(localStorage.getItem('workoutData'));
+            data[user][day].splice(i, 1);
+            localStorage.setItem('workoutData', JSON.stringify(data));
+            loadUserWorkouts();
+        }
+    </script>
+</body>
+</html>

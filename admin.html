@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - User Profiles</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+
+        body { 
+            background-color: #000000; 
+            color: #ffffff; 
+            line-height: 1.6; 
+        }
+
+        nav { 
+            background: #000000; 
+            padding: 1rem 2rem; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            border-bottom: 1px solid #111111; 
+        }
+
+        .logout-btn { 
+            color: #ffffff; 
+            background: none; 
+            border: none; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+
+        .logout-btn:hover { 
+            color: #e74c3c; 
+        }
+
+        header { 
+            height: 30vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            background: linear-gradient(rgba(106, 13, 173, 0.8), rgba(0, 0, 0, 0.8)); 
+            text-align: center; 
+        }
+
+        .container { 
+            width: 85%; 
+            margin: 2rem auto; 
+            max-width: 900px; 
+        }
+
+        .dashboard-summary { 
+            background: #111111; 
+            padding: 20px; 
+            border-radius: 8px; 
+            margin-bottom: 30px; 
+            border: 1px solid #222222; 
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            background: #141414; 
+        }
+
+        th, td { 
+            padding: 14px 18px; 
+            text-align: left; 
+            border-bottom: 1px solid #222222; 
+        }
+
+        th { 
+            background-color: #6a0dad; 
+            color: white; 
+        }
+
+        .delete-user-btn { 
+            background: none; 
+            border: none; 
+            color: #e74c3c; 
+            cursor: pointer; 
+            font-weight: bold; 
+        }
+
+        .delete-user-btn:hover { 
+            color: #ff6b6b; 
+            text-decoration: underline; 
+        }
+        
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div style="flex-grow: 1; text-align: center; font-weight: bold; color: #6a0dad;">Administrative Control Terminal</div>
+        <button class="logout-btn" onclick="adminLogout()">Logout</button>
+    </nav>
+
+    <header>
+        <div>
+            <h1>Admin Infrastructure Dashboard</h1>
+            <p>Authorized access only — local system credentials log database management console.</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="dashboard-summary">
+            <h2>System Overview</h2>
+            <p>Total Provisioned User Profiles: <span id="userCount" style="font-weight: bold;">0</span></p>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Password</th>
+                        <th>Administrative Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="adminTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            // Check if user is actually logged in as admin
+            if (localStorage.getItem('currentUser') !== 'admin') {
+                window.location.href = 'login.html';
+            } else {
+                loadRegisteredUsers();
+            }
+        };
+
+        function loadRegisteredUsers() {
+            const users = JSON.parse(localStorage.getItem('users')) || {};
+            const tableBody = document.getElementById('adminTableBody');
+            const userCount = document.getElementById('userCount');
+            
+            tableBody.innerHTML = '';
+            let count = 0;
+
+            for (const username in users) {
+                if (username === 'admin') continue; // Don't list the admin themselves
+                count++;
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${username}</td>
+                    <td><code style="background: #222; padding: 2px 6px; border-radius: 4px;">${users[username]}</code></td>
+                    <td><button class="delete-user-btn" onclick="removeUserRecord('${username}')">Purge Profile</button></td>
+                `;
+                tableBody.appendChild(tr);
+            }
+            userCount.innerText = count;
+        }
+
+        function removeUserRecord(username) {
+            let users = JSON.parse(localStorage.getItem('users')) || {};
+            if (confirm(`Purge user profile record for [ ${username} ]?`)) {
+                delete users[username];
+                localStorage.setItem('users', JSON.stringify(users));
+                loadRegisteredUsers();
+            }
+        }
+
+        function adminLogout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

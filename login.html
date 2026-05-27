@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Tracker - Login</title>
+    <style>
+        * { margin: 0; padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', sans-serif; 
+        }
+
+        body { 
+            background-color: #000000; 
+            color: #ffffff; 
+            height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+
+        .login-card { 
+            background: #141414; 
+            padding: 40px; 
+            width: 100%; 
+            max-width: 400px; 
+            border-radius: 8px; 
+            border: 1px solid #222222; 
+            text-align: center; 
+        }
+
+        h2 { 
+            color: #ffffff; 
+            margin-bottom: 25px; 
+        }
+
+        .login-card span {
+            color: #ff0000;
+        }
+
+        .form-field { 
+            margin-bottom: 20px; 
+            text-align: left; 
+        }
+
+        .form-field label { 
+            display: block; 
+            margin-bottom: 5px; 
+            color: #ccc; 
+        }
+
+        .form-field input { 
+            width: 100%; 
+            padding: 10px; 
+            background: #2b2b2b; 
+            border: 1px solid #444; 
+            color: white; 
+            border-radius: 4px; 
+        }
+
+        .action-btn { 
+            background: #6a0dad; 
+            color: white; 
+            border: none; 
+            padding: 12px; 
+            width: 100%; 
+            cursor: pointer; 
+            border-radius: 4px; 
+            font-weight: bold; 
+        }
+        .error { 
+            color: #e74c3c; 
+            margin-bottom: 15px; 
+            display: none; 
+        }
+        span { 
+            color: #6a0dad; 
+            cursor: pointer; 
+            text-decoration: underline; 
+        }
+
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h2 id="formTitle">Account Login</h2>
+        <div id="errorMessage" class="error"></div>
+        <div class="form-field">
+            <label>Username</label>
+            <input type="text" id="username">
+        </div>
+        <div class="form-field">
+            <label>Password</label>
+            <input type="password" id="password">
+        </div>
+        <button class="action-btn" id="submitBtn" onclick="processAuth()">Sign In</button>
+        <p style="margin-top: 15px; font-size: 0.8rem;">
+            <span id="toggleText" onclick="switchMode()">Create an account</span>
+        </p>
+    </div>
+
+    <script>
+        let isRegister = false;
+        function switchMode() {
+            isRegister = !isRegister;
+            document.getElementById('formTitle').innerText = isRegister ? "Register" : "Login";
+            document.getElementById('submitBtn').innerText = isRegister ? "Sign Up" : "Sign In";
+            document.getElementById('toggleText').innerText = isRegister ? "Back to Login" : "Create an account";
+        }
+
+        function processAuth() {
+            const u = document.getElementById('username').value.trim().toLowerCase();
+            const p = document.getElementById('password').value;
+            const err = document.getElementById('errorMessage');
+            let users = JSON.parse(localStorage.getItem('users')) || { 'admin': 'admin123' };
+
+            if (isRegister) {
+                if (u === 'admin' || users[u]) { err.innerText = "Invalid or taken username"; err.style.display = 'block'; return; }
+                users[u] = p;
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+
+            if (u === 'admin' && p === 'admin123') {
+                localStorage.setItem('currentUser', 'admin');
+                window.location.href = 'admin.html';
+            } else if (users[u] === p) {
+                localStorage.setItem('currentUser', u);
+                window.location.href = 'finals.html';
+            } else {
+                err.innerText = "Login failed"; err.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
